@@ -21,21 +21,22 @@ const STATUS_COLORS = {
 export default function OrdersPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useSelector((s) => s.auth);
+  const { user, token } = useSelector((s) => s.auth);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user) {
+    if (!token) {
       navigate('/login');
       return;
     }
+    if (!user) return;
     api
       .get('/orders/my')
       .then((res) => setOrders(res.data.data.orders || []))
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [user, navigate]);
+  }, [user, token, navigate]);
 
   const handleReorder = async (orderId) => {
     try {

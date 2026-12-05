@@ -8,22 +8,29 @@ import { setUser } from '../store/authSlice';
 export default function ProfilePage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useSelector((s) => s.auth);
+  const { user, token } = useSelector((s) => s.auth);
 
   const [name, setName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [addresses, setAddresses] = useState([]);
+  const [loadingAddresses, setLoadingAddresses] = useState(true);
   const [savedMsg, setSavedMsg] = useState('');
 
   useEffect(() => {
-    if (!user) {
+    if (!token) {
       navigate('/login');
       return;
     }
+    if (!user) return;
     setName(user.name || '');
     setPhone(user.phone || '');
-    api.get('/addresses').then((res) => setAddresses(res.data.data.addresses || [])).catch(() => {});
-  }, [user, navigate]);
+    setLoadingAddresses(true);
+    api
+      .get('/addresses')
+      .then((res) => setAddresses(res.data.data.addresses || []))
+      .catch(() => {})
+      .finally(() => setLoadingAddresses(false));
+  }, [user, token, navigate]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -86,7 +93,9 @@ export default function ProfilePage() {
         <h2 className="font-extrabold text-lg flex items-center gap-2">
           <MapPin className="w-5 h-5 text-[#FF642D]" /> Saved Delivery Addresses
         </h2>
-        {addresses.length === 0 ? (
+        {loadingAddresses ? (
+          <p className="text-sm text-stone-400">Loading saved addresses...</p>
+        ) : addresses.length === 0 ? (
           <p className="text-sm text-stone-500">No saved addresses yet. Add one during checkout.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

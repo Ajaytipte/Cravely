@@ -23,7 +23,7 @@ export default function Footer() {
         <div>
           <h4 className="text-white font-bold text-sm mb-3">Cravely Partners</h4>
           <ul className="space-y-2 text-xs text-stone-400">
-            <li><a href={import.meta.env.VITE_PARTNER_URL || 'http://localhost:5174'} target="_blank" rel="noreferrer" className="hover:text-[#FFC857]">Restaurant Partner Portal ↗</a></li>
+            <li><a href={import.meta.env.VITE_PARTNER_URL || (import.meta.env.PROD ? 'https://cravely-partner.vercel.app' : 'http://localhost:5174')} target="_blank" rel="noreferrer" className="hover:text-[#FFC857]">Restaurant Partner Portal ↗</a></li>
           </ul>
         </div>
         <div>

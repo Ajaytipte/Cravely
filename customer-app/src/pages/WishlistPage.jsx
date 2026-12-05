@@ -7,18 +7,19 @@ import RestaurantCard from '../components/RestaurantCard';
 
 export default function WishlistPage() {
   const navigate = useNavigate();
-  const { user } = useSelector((s) => s.auth);
+  const { user, token } = useSelector((s) => s.auth);
   const [restaurants, setRestaurants] = useState([]);
 
   useEffect(() => {
-    if (!user) {
+    if (!token) {
       navigate('/login');
       return;
     }
+    if (!user) return;
     api.get('/auth/me').then((res) => {
       setRestaurants(res.data.data.user.wishlistRestaurants || []);
     }).catch(() => {});
-  }, [user, navigate]);
+  }, [user, token, navigate]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">

@@ -6,7 +6,7 @@ import api from '../api/client';
 
 export default function SupportPage() {
   const navigate = useNavigate();
-  const { user } = useSelector((s) => s.auth);
+  const { user, token } = useSelector((s) => s.auth);
   const [tickets, setTickets] = useState([]);
   const [orders, setOrders] = useState([]);
   const [subject, setSubject] = useState('');
@@ -20,12 +20,13 @@ export default function SupportPage() {
   };
 
   useEffect(() => {
-    if (!user) {
+    if (!token) {
       navigate('/login');
       return;
     }
+    if (!user) return;
     load();
-  }, [user, navigate]);
+  }, [user, token, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

@@ -6,7 +6,7 @@ import api from '../api/client';
 
 export default function NotificationsPage() {
   const navigate = useNavigate();
-  const { user } = useSelector((s) => s.auth);
+  const { user, token } = useSelector((s) => s.auth);
   const [notifications, setNotifications] = useState([]);
 
   const load = () => {
@@ -14,12 +14,13 @@ export default function NotificationsPage() {
   };
 
   useEffect(() => {
-    if (!user) {
+    if (!token) {
       navigate('/login');
       return;
     }
+    if (!user) return;
     load();
-  }, [user, navigate]);
+  }, [user, token, navigate]);
 
   const markAll = async () => {
     await api.patch('/notifications/read-all');

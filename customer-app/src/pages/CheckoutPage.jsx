@@ -8,7 +8,7 @@ import { fetchCart } from '../store/cartSlice';
 export default function CheckoutPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useSelector((s) => s.auth);
+  const { user, token } = useSelector((s) => s.auth);
   const { cart } = useSelector((s) => s.cart);
 
   const [addresses, setAddresses] = useState([]);
@@ -32,10 +32,11 @@ export default function CheckoutPage() {
   const [rzpModal, setRzpModal] = useState(null);
 
   useEffect(() => {
-    if (!user) {
+    if (!token) {
       navigate('/login');
       return;
     }
+    if (!user) return;
     dispatch(fetchCart());
     api
       .get('/addresses')
@@ -51,7 +52,7 @@ export default function CheckoutPage() {
         }
       })
       .catch(() => {});
-  }, [user, dispatch, navigate]);
+  }, [user, token, dispatch, navigate]);
 
   const handleSaveAddress = async (e) => {
     e.preventDefault();
