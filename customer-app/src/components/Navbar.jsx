@@ -16,6 +16,8 @@ import {
   ChevronDown,
   Menu,
   X,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import CravelyLogo from './CravelyLogo';
 import { logout, setLocation } from '../store/authSlice';
@@ -25,12 +27,24 @@ import api from '../api/client';
 import { getSocket } from '../api/socket';
 
 const PRESET_LOCATIONS = [
+  { label: 'Koregaon Park, Pune', city: 'Pune', lat: 18.5362, lng: 73.894 },
+  { label: 'Baner High Street, Pune', city: 'Pune', lat: 18.559, lng: 73.7868 },
+  { label: 'Kothrud, Paud Road, Pune', city: 'Pune', lat: 18.5074, lng: 73.8077 },
+  { label: 'Viman Nagar, Pune', city: 'Pune', lat: 18.5679, lng: 73.9143 },
+  { label: 'Hinjewadi Phase 1, Pune', city: 'Pune', lat: 18.5913, lng: 73.7389 },
+  { label: 'FC Road, Shivajinagar, Pune', city: 'Pune', lat: 18.5284, lng: 73.8414 },
+  { label: 'Wakad, Pune', city: 'Pune', lat: 18.5987, lng: 73.7604 },
+  { label: 'Kharadi IT Park, Pune', city: 'Pune', lat: 18.5515, lng: 73.9348 },
   { label: 'Koramangala 4th Block, Bengaluru', city: 'Bengaluru', lat: 12.9352, lng: 77.6245 },
-  { label: 'Indiranagar 100 Feet Rd, Bengaluru', city: 'Bengaluru', lat: 12.9716, lng: 77.6412 },
-  { label: 'Jayanagar 4th Block, Bengaluru', city: 'Bengaluru', lat: 12.925, lng: 77.5938 },
-  { label: 'HSR Layout Sector 2, Bengaluru', city: 'Bengaluru', lat: 12.9116, lng: 77.6389 },
-  { label: 'MG Road & Church Street, Bengaluru', city: 'Bengaluru', lat: 12.975, lng: 77.605 },
 ];
+
+function loadCustomLocations() {
+  try {
+    return JSON.parse(localStorage.getItem('cravely_custom_locations')) || [];
+  } catch {
+    return [];
+  }
+}
 
 export default function Navbar() {
   const dispatch = useDispatch();
@@ -41,9 +55,41 @@ export default function Navbar() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [showLocMenu, setShowLocMenu] = useState(false);
+  const [customLocations, setCustomLocations] = useState(loadCustomLocations);
+  const [newArea, setNewArea] = useState('');
+  const [newCity, setNewCity] = useState('Pune');
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+
+  const selectDeliveryLocation = (loc) => {
+    dispatch(setLocation(loc));
+    setShowLocMenu(false);
+    setMobileMenu(false);
+    if (user) {
+      api.put('/auth/profile', { selectedLocation: loc }).catch(() => {});
+    }
+  };
+
+  const handleAddLocation = (e) => {
+    e.preventDefault();
+    const area = newArea.trim();
+    const city = newCity.trim() || 'Pune';
+    if (!area) return;
+    const label = area.toLowerCase().includes(city.toLowerCase()) ? area : `${area}, ${city}`;
+    const newLoc = { label, city, lat: 18.5204, lng: 73.8567 };
+    const updated = [newLoc, ...customLocations.filter((l) => l.label !== label)].slice(0, 6);
+    setCustomLocations(updated);
+    localStorage.setItem('cravely_custom_locations', JSON.stringify(updated));
+    setNewArea('');
+    selectDeliveryLocation(newLoc);
+  };
+
+  const removeCustomLocation = (labelToRemove) => {
+    const updated = customLocations.filter((l) => l.label !== labelToRemove);
+    setCustomLocations(updated);
+    localStorage.setItem('cravely_custom_locations', JSON.stringify(updated));
+  };
 
   const itemCount = (cart?.items || []).reduce((sum, i) => sum + i.quantity, 0);
 
@@ -83,39 +129,15 @@ export default function Navbar() {
             <CravelyLogo size="sm" />
           </Link>
 
-          {/* Location Selector */}
-          <div className="relative hidden md:block">
-            <button
-              onClick={() => setShowLocMenu((v) => !v)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#24201D] border border-stone-200 dark:border-stone-800 text-xs font-semibold hover:border-[#FF642D] transition max-w-[230px]"
-            >
-              <MapPin className="w-4 h-4 text-[#FF642D] shrink-0" />
-              <span className="truncate">{location?.label}</span>
-              <ChevronDown className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-            </button>
-            {showLocMenu && (
-              <div className="absolute left-0 mt-2 w-72 bg-white dark:bg-[#24201D] rounded-2xl shadow-xl border border-stone-200 dark:border-stone-800 p-2 z-50">
-                <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-400">
-                  Select Delivery Area
-                </p>
-                {PRESET_LOCATIONS.map((loc) => (
-                  <button
-                    key={loc.label}
-                    onClick={() => {
-                      dispatch(setLocation(loc));
-                      setShowLocMenu(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-2 hover:bg-[#FF642D]/10 ${
-                      location?.label === loc.label ? 'text-[#FF642D] font-bold' : ''
-                    }`}
-                  >
-                    <MapPin className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{loc.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Location Selector Button */}
+          <button
+            onClick={() => setShowLocMenu(true)}
+            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#24201D] border border-stone-200 dark:border-stone-800 text-xs font-semibold hover:border-[#FF642D] transition max-w-[230px]"
+          >
+            <MapPin className="w-4 h-4 text-[#FF642D] shrink-0" />
+            <span className="truncate">{location?.label}</span>
+            <ChevronDown className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+          </button>
         </div>
 
         {/* Search bar */}
@@ -261,23 +283,133 @@ export default function Navbar() {
               className="w-full pl-10 pr-4 py-2 rounded-xl bg-white dark:bg-[#24201D] border border-stone-200 dark:border-stone-800 text-sm"
             />
           </form>
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
-            {PRESET_LOCATIONS.map((loc) => (
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenu(false);
+              setShowLocMenu(true);
+            }}
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#24201D] border border-stone-200 dark:border-stone-800 text-xs font-semibold"
+          >
+            <span className="flex items-center gap-2 truncate">
+              <MapPin className="w-4 h-4 text-[#FF642D] shrink-0" />
+              {location?.label}
+            </span>
+            <span className="text-[#FF642D] font-bold shrink-0">Change / Add</span>
+          </button>
+        </div>
+      )}
+
+      {/* Location Picker & Add Location Modal */}
+      {showLocMenu && (
+        <div
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setShowLocMenu(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white dark:bg-[#24201D] rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-stone-800 space-y-5"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-extrabold">Delivery Location</h3>
+                <p className="text-xs text-stone-400">Add your area or pick a Pune neighborhood</p>
+              </div>
               <button
-                key={loc.label}
-                onClick={() => {
-                  dispatch(setLocation(loc));
-                  setMobileMenu(false);
-                }}
-                className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border ${
-                  location?.label === loc.label
-                    ? 'border-[#FF642D] bg-[#FF642D]/10 text-[#FF642D]'
-                    : 'border-stone-200 dark:border-stone-800'
-                }`}
+                onClick={() => setShowLocMenu(false)}
+                className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 flex items-center justify-center"
               >
-                {loc.label.split(',')[0]}
+                <X className="w-4 h-4" />
               </button>
-            ))}
+            </div>
+
+            <form onSubmit={handleAddLocation} className="space-y-2.5 p-3.5 rounded-2xl bg-[#FFF9F3] dark:bg-stone-900 border border-[#FF642D]/25">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#FF642D] flex items-center gap-1">
+                <Plus className="w-3.5 h-3.5" /> Add Your Location
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  required
+                  value={newArea}
+                  onChange={(e) => setNewArea(e.target.value)}
+                  placeholder="Area / Street (e.g., Balewadi High St)"
+                  className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs focus:outline-none focus:border-[#FF642D]"
+                />
+                <input
+                  type="text"
+                  value={newCity}
+                  onChange={(e) => setNewCity(e.target.value)}
+                  placeholder="City"
+                  className="w-24 px-3 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs focus:outline-none focus:border-[#FF642D]"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-2 rounded-xl bg-[#FF642D] hover:bg-[#E8531E] text-white text-xs font-bold transition"
+              >
+                Add & Set Delivery Location
+              </button>
+            </form>
+
+            {customLocations.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                  Saved Locations
+                </p>
+                <div className="space-y-1.5 max-h-32 overflow-y-auto">
+                  {customLocations.map((loc) => (
+                    <div
+                      key={loc.label}
+                      className={`flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold ${
+                        location?.label === loc.label
+                          ? 'border-[#FF642D] bg-[#FF642D]/10 text-[#FF642D]'
+                          : 'border-stone-200 dark:border-stone-800'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => selectDeliveryLocation(loc)}
+                        className="flex items-center gap-2 flex-1 text-left truncate"
+                      >
+                        <MapPin className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{loc.label}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeCustomLocation(loc.label)}
+                        className="text-stone-400 hover:text-rose-600 p-1"
+                        title="Remove"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                Popular Areas (Pune & More)
+              </p>
+              <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+                {PRESET_LOCATIONS.map((loc) => (
+                  <button
+                    key={loc.label}
+                    type="button"
+                    onClick={() => selectDeliveryLocation(loc)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                      location?.label === loc.label
+                        ? 'border-[#FF642D] bg-[#FF642D] text-white'
+                        : 'border-stone-200 dark:border-stone-700 hover:border-[#FF642D]'
+                    }`}
+                  >
+                    {loc.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       )}

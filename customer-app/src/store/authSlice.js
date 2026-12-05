@@ -42,16 +42,18 @@ export const toggleWishlistItem = createAsyncThunk('auth/toggleWishlist', async 
   }
 });
 
+const DEFAULT_LOCATION = {
+  label: 'Koregaon Park, Pune',
+  city: 'Pune',
+  lat: 18.5362,
+  lng: 73.894,
+};
+
 const savedLocation = (() => {
   try {
-    return JSON.parse(localStorage.getItem('cravely_location')) || {
-      label: 'Koramangala 4th Block, Bengaluru',
-      city: 'Bengaluru',
-      lat: 12.9352,
-      lng: 77.6245,
-    };
+    return JSON.parse(localStorage.getItem('cravely_location')) || DEFAULT_LOCATION;
   } catch {
-    return { label: 'Koramangala 4th Block, Bengaluru', city: 'Bengaluru', lat: 12.9352, lng: 77.6245 };
+    return DEFAULT_LOCATION;
   }
 })();
 
