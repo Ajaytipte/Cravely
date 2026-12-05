@@ -122,6 +122,7 @@ export default function Navbar() {
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-cravely-cream/95 dark:bg-[#191614]/95 backdrop-blur-md border-b border-stone-200/70 dark:border-stone-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -299,6 +300,7 @@ export default function Navbar() {
           </button>
         </div>
       )}
+    </header>
 
       {/* Location Picker & Add Location Modal */}
       {showLocMenu && (
@@ -308,7 +310,7 @@ export default function Navbar() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white dark:bg-[#24201D] rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-stone-800 space-y-5"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white dark:bg-[#24201D] rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-stone-800 space-y-5"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -413,6 +415,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
