@@ -1,0 +1,18 @@
+{
+  "name": "cravely-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cravely - Good food. Great cravings. Full-stack food delivery platform.",
+  "scripts": {
+    "dev": "concurrently -n API,CUST,REST -c yellow,orange,cyan \"npm --prefix backend run dev\" \"npm --prefix customer-app run dev\" \"npm --prefix restaurant-dashboard run dev\"",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:customer": "npm --prefix customer-app run dev",
+    "dev:restaurant": "npm --prefix restaurant-dashboard run dev",
+    "seed": "npm --prefix backend run seed",
+    "test:backend": "npm --prefix backend test",
+    "build:all": "npm --prefix customer-app run build && npm --prefix restaurant-dashboard run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
