@@ -2,6 +2,17 @@
 
 A full-stack food delivery platform featuring the **Cravely Customer App** and **Restaurant Partner Dashboard**, powered by a unified **Node.js + Express + MongoDB (Mongoose) + Socket.IO** backend.
 
+## Live Deployments
+
+| Service | Live URL | Hosting |
+|---|---|---|
+| **Customer App** | https://cravely-customer.vercel.app | Vercel |
+| **Restaurant Partner Dashboard** | https://cravely-partner.vercel.app | Vercel |
+| **Unified Backend API & Socket.IO** | https://cravely-api-9wp0.onrender.com | Render |
+| **API Health Check** | https://cravely-api-9wp0.onrender.com/api/health | Render |
+
+> **Note:** The backend runs on Render's free tier, so the first request after 15 minutes of inactivity may take ~30–50 seconds to wake up.
+
 ## Architecture Overview
 
 | Application | Directory | Default Port | Purpose |
@@ -45,3 +56,4 @@ npm run build:all
 
 ## Documentation
 - Full REST & Socket.IO endpoint reference: [docs/API.md](docs/API.md)
+- Free cloud deployment guide (MongoDB Atlas + Render + Vercel): [docs/DEPLOY_FREE.md](docs/DEPLOY_FREE.md)
